@@ -6,6 +6,20 @@ Turn a finished [Octordle](https://www.britannica.com/games/octordle), or a simi
 2. Type the correct words, then your guesses.
 3. Save, copy or share the image.
 
+## Screenshots
+
+Desktop:
+
+<img src="images/desktop.png" alt="Words and guesses on the left, the image on the right" width="800">
+
+Phone:
+
+<img src="images/phone.png" alt="The Guesses tab on a phone" width="300">
+
+The image you get:
+
+<img src="images/result.png" alt="Coloured boards of a finished Octordle without letters" width="450">
+
 ## Development
 
 Open the folder in an editor with dev container support, such as Zed. Only Docker is needed on the host.
