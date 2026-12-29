@@ -14,7 +14,7 @@ Desktop:
 
 Phone:
 
-<img src="images/phone.png" alt="The Guesses tab on a phone" width="300">
+<img src="images/phone-tabs.png" alt="The Words, Guesses and Image tabs on a phone" width="800">
 
 The image you get:
 
