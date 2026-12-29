@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { NumberField } from './components/NumberField'
 import { ShareImage } from './components/ShareImage'
 import { Toggle } from './components/Toggle'
+import { useStoredResult } from './components/useStoredResult'
 import { useStoredText } from './components/useStoredText'
 import { WordList } from './components/WordList'
 import { gameNames } from './gameNames'
@@ -10,24 +11,18 @@ import { scoreBoard, WORD_LENGTH } from './scoring/scoreBoard'
 const EXTRA_GUESSES = 5
 const TABS = ['Words', 'Guesses', 'Image']
 
-const today = () => new Date().toLocaleDateString('sv')
-
 const resize = (values: string[], length: number) => Array.from({ length }, (_, index) => values[index] ?? '')
 
 export const App = () => {
-  const [wordCount, setWordCount] = useState(8)
-  const [guessCount, setGuessCount] = useState(wordCount + EXTRA_GUESSES)
-  const [imageRows, setImageRows] = useState(2)
-  const [typedWords, setTypedWords] = useState<string[]>([])
-  const [typedGuesses, setTypedGuesses] = useState<string[]>([])
-  const [date, setDate] = useState(today)
+  const { result, update, reset } = useStoredResult()
+  const { wordCount, guessCount, imageRows, date } = result
   const [name, setName] = useStoredText('name')
   const [colourblind, setColourblind] = useStoredText('colourblind')
   const [showLetters, setShowLetters] = useState(false)
   const [tab, setTab] = useState(TABS[0])
 
-  const words = resize(typedWords, wordCount)
-  const guesses = resize(typedGuesses, guessCount)
+  const words = resize(result.words, wordCount)
+  const guesses = resize(result.guesses, guessCount)
   const title = gameNames[wordCount] ?? `${wordCount}-ordle`
 
   const content = {
@@ -40,25 +35,31 @@ export const App = () => {
     colourblind: colourblind === 'on',
   }
 
-  const changeWordCount = (count: number) => {
-    setWordCount(count)
-    setGuessCount(count + EXTRA_GUESSES)
+  const confirmReset = () => {
+    if (confirm('Clear all words and guesses?')) reset()
   }
 
   return (
     <div className="app" data-tab={tab}>
       <main className="inputs">
-        <h1>N-ordle Visualizer</h1>
+        <header>
+          <h1>N-ordle Visualizer</h1>
+          <button onClick={confirmReset}>Reset</button>
+        </header>
         <div className="panel" data-panel="Words">
           <section className="card options">
-            <NumberField label="Words" value={wordCount} onChange={changeWordCount} />
-            <NumberField label="Guesses" value={guessCount} onChange={setGuessCount} />
+            <NumberField
+              label="Words"
+              value={wordCount}
+              onChange={(count) => update({ wordCount: count, guessCount: count + EXTRA_GUESSES })}
+            />
+            <NumberField label="Guesses" value={guessCount} onChange={(count) => update({ guessCount: count })} />
           </section>
           <WordList
             title="Correct words"
             itemName="Word"
             values={words}
-            onChange={(index, word) => setTypedWords(words.with(index, word))}
+            onChange={(index, word) => update({ words: words.with(index, word) })}
           />
         </div>
         <div className="panel" data-panel="Guesses">
@@ -67,14 +68,14 @@ export const App = () => {
             itemName="Guess"
             values={guesses}
             isTicked={(guess) => guess.length === WORD_LENGTH && words.includes(guess)}
-            onChange={(index, guess) => setTypedGuesses(guesses.with(index, guess))}
+            onChange={(index, guess) => update({ guesses: guesses.with(index, guess) })}
           />
         </div>
         <section className="card options" data-panel="Image">
-          <NumberField label="Image rows" value={imageRows} onChange={setImageRows} />
+          <NumberField label="Image rows" value={imageRows} onChange={(rows) => update({ imageRows: rows })} />
           <label>
             Date
-            <input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+            <input type="date" value={date} onChange={(event) => update({ date: event.target.value })} />
           </label>
           <label>
             Name

@@ -9,6 +9,13 @@ vi.mock('./image/drawImage', () => ({ drawImage: vi.fn() }))
 const field = (name: string) => screen.getByLabelText<HTMLInputElement>(name)
 const image = () => vi.mocked(drawImage).mock.lastCall![1]
 
+const today = new Date().toLocaleDateString('sv')
+
+const reopen = () => {
+  cleanup()
+  render(<App />)
+}
+
 beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/png,')
   localStorage.clear()
@@ -49,7 +56,48 @@ it('hides letters by default and remembers only colourblind mode', async () => {
   await userEvent.click(field('Show letters'))
   await userEvent.click(field('Colourblind mode'))
   expect(image()).toMatchObject({ showLetters: true, colourblind: true })
-  cleanup()
-  render(<App />)
+  reopen()
   expect(image()).toMatchObject({ showLetters: false, colourblind: true })
+})
+
+it('keeps the result after a refresh', async () => {
+  await userEvent.click(field('Decrease Words'))
+  await userEvent.click(field('Increase Guesses'))
+  await userEvent.click(field('Increase Image rows'))
+  await userEvent.type(field('Word 1'), 'music')
+  await userEvent.type(field('Guess 1'), 'adieu')
+  reopen()
+  expect(field('Words').value).toBe('7')
+  expect(field('Guesses').value).toBe('13')
+  expect(field('Image rows').value).toBe('3')
+  expect(field('Word 1').value).toBe('MUSIC')
+  expect(field('Guess 1').value).toBe('ADIEU')
+})
+
+it('keeps the date of a saved result but opens an empty board on today', () => {
+  localStorage.setItem('result', JSON.stringify({ words: ['MUSIC'], date: '2026-01-02' }))
+  reopen()
+  expect(field('Date').value).toBe('2026-01-02')
+  localStorage.setItem('result', JSON.stringify({ words: [''], date: '2026-01-02' }))
+  reopen()
+  expect(field('Date').value).toBe(today)
+})
+
+it('resets the words, guesses and date once confirmed', async () => {
+  localStorage.setItem('name', 'Sam')
+  localStorage.setItem(
+    'result',
+    JSON.stringify({ wordCount: 4, words: ['MUSIC'], guesses: ['ADIEU'], date: '2026-01-02' }),
+  )
+  reopen()
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
+  await userEvent.click(screen.getByText('Reset'))
+  expect(field('Word 1').value).toBe('MUSIC')
+  await userEvent.click(screen.getByText('Reset'))
+  expect(confirm).toHaveBeenCalledTimes(2)
+  expect(field('Word 1').value).toBe('')
+  expect(field('Guess 1').value).toBe('')
+  expect(field('Date').value).toBe(today)
+  expect(field('Words').value).toBe('4')
+  expect(field('Name').value).toBe('Sam')
 })

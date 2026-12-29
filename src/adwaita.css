@@ -29,8 +29,20 @@ h2 {
   font-size: 15px;
 }
 
+header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
 h1 {
-  text-align: center;
+  grid-column: 2;
+}
+
+header button {
+  justify-self: end;
+  height: 34px;
+  padding-inline: 12px;
 }
 
 h2 {
