@@ -10,6 +10,7 @@ const field = (name: string) => screen.getByLabelText<HTMLInputElement>(name)
 const image = () => vi.mocked(drawImage).mock.lastCall![1]
 
 beforeEach(() => {
+  vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/png,')
   localStorage.clear()
   render(<App />)
 })

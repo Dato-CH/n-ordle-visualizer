@@ -214,7 +214,7 @@ button.suggested {
   margin-bottom: 24px;
 }
 
-canvas {
+img {
   display: block;
   max-width: 100%;
   max-height: calc(100dvh - 104px);
