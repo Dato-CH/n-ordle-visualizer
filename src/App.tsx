@@ -23,10 +23,12 @@ export const App = () => {
 
   const words = resize(result.words, wordCount)
   const guesses = resize(result.guesses, guessCount)
-  const title = gameNames[wordCount] ?? `${wordCount}-ordle`
+  const game = gameNames[wordCount]
+  const gameName = game?.name ?? `${wordCount}-ordle`
+  const mode = game?.modes?.[guessCount] ?? `${guessCount} guesses`
 
   const content = {
-    title,
+    title: `${gameName} (${mode})`,
     subtitle: [name.trim(), date].filter(Boolean).join(', '),
     boards: words.map((word) => scoreBoard(word, guesses)),
     guesses,
@@ -90,7 +92,7 @@ export const App = () => {
         </section>
       </main>
       <section className="image" data-panel="Image" aria-label="Image">
-        <ShareImage content={content} fileName={`${title}-${date}`.toLowerCase()} />
+        <ShareImage content={content} fileName={`${gameName}-${date}`.toLowerCase()} />
       </section>
       <nav>
         {TABS.map((name) => (

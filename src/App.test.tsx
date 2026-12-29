@@ -32,9 +32,17 @@ it('sets guesses to words + 5 and lets them change freely', async () => {
 })
 
 it('names known games and numbers the rest', async () => {
-  expect(image().title).toBe('Octordle')
+  expect(image().title).toBe('Octordle (Classic)')
   await userEvent.click(field('Increase Words'))
-  expect(image().title).toBe('9-ordle')
+  expect(image().title).toBe('9-ordle (14 guesses)')
+})
+
+it('names known modes and shows the number of guesses for the rest', async () => {
+  expect(image().title).toBe('Octordle (Classic)')
+  await userEvent.click(field('Decrease Guesses'))
+  expect(image().title).toBe('Octordle (Extreme)')
+  await userEvent.click(field('Decrease Guesses'))
+  expect(image().title).toBe('Octordle (11 guesses)')
 })
 
 it('moves on after five letters and back on Backspace in an empty field', async () => {

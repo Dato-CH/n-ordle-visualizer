@@ -17,6 +17,7 @@ const STEP = TILE + 2
 const BOARD_GAP = 16
 const PADDING = 20
 const HEADER = 60
+const MIN_WIDTH = 236
 const FONT = 'system-ui, sans-serif'
 
 type Palette = Record<Tile, string> & { letter: string }
@@ -61,7 +62,8 @@ export const drawImage = (canvas: HTMLCanvasElement, { title, subtitle, boards, 
   const columns = Math.ceil(boardCount / rows)
   const boardWidth = WORD_LENGTH * STEP + BOARD_GAP
   const boardHeight = (boards[0]?.length ?? 0) * STEP + BOARD_GAP
-  const width = 2 * PADDING + columns * boardWidth - BOARD_GAP
+  const boardsWidth = columns * boardWidth - BOARD_GAP
+  const width = Math.max(MIN_WIDTH, 2 * PADDING + boardsWidth)
   const height = 2 * PADDING + HEADER + rows * boardHeight - BOARD_GAP
 
   canvas.width = width * SCALE
@@ -83,7 +85,7 @@ export const drawImage = (canvas: HTMLCanvasElement, { title, subtitle, boards, 
   context.textBaseline = 'middle'
   boards.forEach((tileRows, board) => {
     const { row, column } = boardPosition(board, boards.length, rows)
-    const left = PADDING + column * boardWidth
+    const left = (width - boardsWidth) / 2 + column * boardWidth
     const top = PADDING + HEADER + row * boardHeight
     tileRows.forEach((tiles, guess) =>
       tiles.forEach((tile, letter) => {
