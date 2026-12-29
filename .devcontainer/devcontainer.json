@@ -1,0 +1,7 @@
+{
+  "name": "n-ordle-visualizer",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:24",
+  "runArgs": ["--security-opt=label=disable"],
+  "appPort": ["127.0.0.1:5173:5173"],
+  "postCreateCommand": "npm ci"
+}
