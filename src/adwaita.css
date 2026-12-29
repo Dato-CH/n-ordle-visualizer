@@ -239,13 +239,37 @@ nav {
 }
 
 @media (max-width: 760px) {
+  html {
+    scroll-padding-bottom: 148px;
+  }
+
   .app {
-    display: block;
-    padding-bottom: 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 14px 18px 80px;
+  }
+
+  .app[data-tab='Image'] {
+    padding-bottom: 148px;
   }
 
   .inputs {
-    background: var(--window);
+    display: contents;
+  }
+
+  header {
+    margin-bottom: auto;
+  }
+
+  .image {
+    position: static;
+    align-self: stretch;
+    padding: 0;
+  }
+
+  .options[data-panel='Image'] {
+    order: 1;
   }
 
   .app[data-tab='Words'] [data-panel]:not([data-panel='Words']),
@@ -255,7 +279,12 @@ nav {
   }
 
   .actions {
+    position: fixed;
+    inset: auto 0 56px;
     flex-wrap: wrap;
+    margin: 0;
+    padding: 4px 18px 12px;
+    background: var(--window);
   }
 
   .actions span {
